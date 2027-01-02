@@ -123,6 +123,24 @@ describe("openai-codex usage parser", () => {
 		},
 	);
 
+	it("does not report daybreak access when cyber program omits state and has empty grants (#25438)", async () => {
+		const programs = [
+			{
+				program: "cyber",
+				grants: [],
+				individual_blue_security_setup_required: false,
+				individual_blue_security_signin_required: false,
+			},
+		];
+		const { report: result } = await fetchUsage(makePayload(), {
+			baseUrl: "https://chatgpt.com/backend-api/codex/responses",
+			route: url => {
+				if (url.endsWith("/accounts/verified_access")) return Response.json({ programs });
+			},
+		});
+		expect(result?.metadata).not.toHaveProperty("daybreak");
+	});
+
 	// AuthStorage purges last-good quota only for a thrown 401/403; `null` keeps serving the old report.
 	it.each([401, 403, 503])("throws on a rejected token but treats 5xx as transient (%d)", async status => {
 		const outcome = await fetchUsage({}, { route: () => new Response("{}", { status }) })

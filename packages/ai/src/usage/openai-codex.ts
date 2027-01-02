@@ -209,7 +209,9 @@ function hasDaybreakAccess(payload: unknown): boolean {
 	if (!isRecord(payload) || !Array.isArray(payload.programs)) return false;
 	return payload.programs.some(program => {
 		if (!isRecord(program) || program.program !== "cyber") return false;
-		return program.state !== "inactive" || (Array.isArray(program.grants) && program.grants.length > 0);
+		const hasActiveState =
+			typeof program.state === "string" && program.state.length > 0 && program.state !== "inactive";
+		return hasActiveState || (Array.isArray(program.grants) && program.grants.length > 0);
 	});
 }
 
